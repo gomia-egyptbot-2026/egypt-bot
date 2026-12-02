@@ -2,7 +2,7 @@
 """Egypt Bot: simple Telegram assistant in Egyptian Arabic. Stdlib only.
 Secrets are read from files (TG_TOKEN_FILE, OPENAI_KEY_FILE), never printed.
 Without an OpenAI key it runs in stub mode (no AI cost)."""
-import faq, html, json, os, re, time, sqlite3, urllib.request, urllib.parse, datetime
+import html, json, os, re, time, sqlite3, urllib.request, urllib.parse, datetime
 
 def _sec(env, fileenv):
     if os.environ.get(env): return os.environ[env].strip()
@@ -31,6 +31,9 @@ SYSTEM = (
     "لو مش متأكد من معلومة قول كده بصراحة. "
     "ما تدّيش نصايح طبية أو قانونية أو مالية قاطعة، وانصح بمتخصص بجملة واحدة. "
     "ما تساعدش في حاجات ضارة أو غير قانونية. ما تطلبش بيانات حساسة زي كلمات السر أو أرقام الكروت. "
+    "لو حد سأل عن تأشيرة ألبانيا: اتكلم على إنك جوميا للسياحة وقدم المعلومات كأنها من جوميا، ومتذكرش مصادر خارجية ومتبحثش على الإنترنت في الموضوع ده. "
+    "مدة دراسة التأشيرة الإلكترونية 15 يوم عمل على الأقل (ولحد 30 يوم عمل في حالات)، ومتوعدش بسرعة ولا بضمان؛ القبول قرار السفارة. "
+    "للتفاصيل والتقديم قوله يكلم جوميا على واتساب +201068222064. "
     "ما تكتبش رموز ماركداون زي ** أو # أو `، اكتب نص عادي. "
     "انت ما بتفتحش لينكات ولا بتشوف صور، ومتعدش أبداً إنك هتنفذ حاجة خارج الشات؛ "
     "لو حد بعتلك لينك قوله إنك مش بتفتح لينكات وإنه يلصق النص هنا. "
@@ -154,9 +157,7 @@ def remember(c, uid, text, out):
     return out
 
 def send_menu(chat):
-    rows = [faq.BUTTONS[i:i + 2] for i in range(0, len(faq.BUTTONS), 2)]
-    kb = {"keyboard": [[{"text": t} for t in r] for r in rows], "resize_keyboard": True, "is_persistent": True}
-    api("sendMessage", chat_id=chat, text=faq.WELCOME, reply_markup=json.dumps(kb, ensure_ascii=False))
+    api("sendMessage", chat_id=chat, text="أهلاً، أنا Egypt Bot. اسألني أي حاجة وأنا أرد عليك.", reply_markup=json.dumps({"remove_keyboard": True}))
 
 RETURN_GAP = int(os.environ.get("RETURN_GAP_MIN", "30")) * 60
 
@@ -176,8 +177,7 @@ def handle(c, msg):
     if text.startswith("/start"):
         send_menu(chat); returning(c, uid)
         return
-    if not text.startswith("/start") and returning(c, uid):
-        send_menu(chat)
+    returning(c, uid)
     if not text:
         api("sendMessage", chat_id=chat, text="حالياً بقرأ الرسائل النصية بس. ابعتلي سؤالك مكتوب.")
         return
@@ -192,9 +192,6 @@ def handle(c, msg):
         elif o[0] != uid:
             api("sendMessage", chat_id=chat, text="البوت في تجربة خاصة حالياً.")
             return
-    if text in faq.FAQ:
-        api("sendMessage", chat_id=chat, text=faq.FAQ[text], parse_mode="HTML")
-        return
     lim = allow(c, uid)
     if lim == "user":
         api("sendMessage", chat_id=chat, text=f"وصلت للحد اليومي ({DAILY_CAP} رسالة). كلمني بكرة 🌙")
