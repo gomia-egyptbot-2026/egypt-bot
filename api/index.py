@@ -1,3 +1,12 @@
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+try:
+    import bot
+    bot.api("setMyName", name="Egypt Bot")
+except Exception:
+    pass
+
+
 """Vercel serverless webhook for Egypt Bot (Telegram POSTs updates here)."""
 import os, sys, json, hashlib
 from http.server import BaseHTTPRequestHandler
