@@ -2,6 +2,15 @@ import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 try:
     import bot
+    print("NAMEFIX", bot.api("setMyName", name="Egypt Bot"))
+except Exception as e:
+    print("NAMEFIX-ERR", type(e).__name__, str(e)[:150])
+
+
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+try:
+    import bot
     bot.api("setMyName", name="Egypt Bot")
 except Exception:
     pass
